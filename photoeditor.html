@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>trackello &ndash; Photo Editor</title>
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="trackello">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+@font-face{font-family:"CV Poppins";src:url(fonts/poppins-ext-400.woff2) format("woff2");font-weight:400;unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"CV Poppins";src:url(fonts/poppins-400.woff2) format("woff2");font-weight:400;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02DC,U+2000-206F,U+20AC,U+2122}
+.ph-start{display:grid;gap:10px;justify-items:center;text-align:center;padding:48px 20px;border:1px dashed var(--ac);border-radius:16px}
+.ph-start.over{background:var(--soft)}
+.ph-start p{margin:0 0 8px}
+.ph-start .go,.ph-start .ghost{width:100%;max-width:280px}
+.ph-grid{display:grid;gap:18px}
+.ph-stage{position:relative;min-width:0}
+.ph-stage canvas{display:block;width:100%;border-radius:12px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.ph-stage canvas:active{cursor:grabbing}
+.ph-stage #phCrop{width:auto;max-width:100%;margin:0 auto;cursor:crosshair}
+.ph-tip{margin:0 0 14px;font-size:13px}
+.ph-side input[type=range]{padding:0;border:0;background:none;box-shadow:none;min-height:32px;appearance:auto;-webkit-appearance:auto;accent-color:var(--fg)}
+.ph-side label output{float:right;color:var(--fg)}
+.ph-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ph-list{max-height:52vh;overflow:auto;margin:10px 0 14px;display:grid;gap:6px}
+.ph-card{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;text-align:left;width:100%;padding:6px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--fg);font:500 13px/1.35 Inter,system-ui,sans-serif;cursor:pointer}
+.ph-card:hover{background:var(--soft)}
+.sheet .ph-card img,.ph-card i{width:44px;height:44px;margin:0;border:0;border-radius:6px;object-fit:cover;background:var(--soft)}
+.ph-card span{min-width:0;overflow-wrap:anywhere}
+@media(min-width:900px){.ph-grid{grid-template-columns:minmax(0,1fr) 270px;align-items:start}}
+</style>
+<script src="shell.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="hbar">
+    <a href="index.html" class="back" aria-label="Back to home">&lsaquo;</a>
+    <h2>Photo Editor</h2>
+    <span class="hbar-spacer" aria-hidden="true"></span>
+  </div>
+</header>
+
+<main class="port-wrap">
+  <div class="ph-start" id="phStart">
+    <p class="stub-note">Add a photo of a card. It is cropped, placed on the Court Vision background and ready to download.</p>
+    <button type="button" class="go" id="phUpload">Upload photo</button>
+    <button type="button" class="ghost" id="phPick">Choose an on hand card</button>
+  </div>
+
+  <div class="ph-grid" id="phWork" hidden>
+    <div class="ph-stage">
+      <canvas id="phOut" width="2000" height="2000" tabindex="0" role="img" aria-label="Finished image. Drag the card to move it, or use the arrow keys."></canvas>
+      <canvas id="phCrop" hidden aria-label="Crop lines on the original photo"></canvas>
+    </div>
+    <div class="ph-side">
+      <div id="phEdit">
+        <div class="field"><label for="phName">Card name</label><input type="text" id="phName" maxlength="120" autocomplete="off" placeholder="e.g. 1997-98 Fleer Kobe Bryant"></div>
+        <div class="field"><label for="phSize">Card size <output id="phSizeV">100%</output></label><input type="range" id="phSize" min="40" max="130" value="100"></div>
+        <p class="stub-note ph-tip">Drag the card to move it. Pinch to resize.</p>
+        <div class="acts">
+          <button type="button" class="go" id="phSave">Download PNG</button>
+          <button type="button" class="ghost" id="phAdjust">Adjust crop</button>
+          <div class="ph-two"><button type="button" class="ghost" id="phCenter">Center card</button><button type="button" class="ghost" id="phTurn">Rotate</button></div>
+          <button type="button" class="ghost" id="phNew">New photo</button>
+        </div>
+      </div>
+      <div id="phFix" hidden>
+        <p class="stub-note ph-tip" id="phFixTip"></p>
+        <div class="acts">
+          <button type="button" class="go" id="phApply">Apply crop</button>
+          <button type="button" class="ghost" id="phAuto">Auto detect again</button>
+          <button type="button" class="ghost" id="phBack">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<div class="modal" id="phSheet" hidden>
+  <div class="sheet small wide">
+    <h3>On hand cards</h3>
+    <input type="search" id="phFind" placeholder="Search cards" autocomplete="off" aria-label="Search cards">
+    <div class="ph-list" id="phList"></div>
+    <div class="acts"><button type="button" class="ghost" id="phClose">Cancel</button></div>
+  </div>
+</div>
+<input type="file" accept="image/*" id="phFile" hidden>
+<div class="toast" id="phToast" hidden></div>
+
+<footer class="site-footer">
+  <p>&copy;2026 Court Vision<br>All rights reserved.</p>
+  <p>trackello <span class="ver">v1.2</span></p>
+</footer>
+<script src="boot.js"></script>
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script src="carddetect.js"></script>
+<script src="photoeditor.js"></script>
+</body>
+</html>
