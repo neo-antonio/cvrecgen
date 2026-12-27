@@ -83,6 +83,7 @@ const DRIVE_FOLDER_ID = '1CYJ4iiiulbWoxY-4gn809_EFyD_XvC00';       // item/purch
 const SHIP_PHOTO_FOLDER_ID = '1vYYjKr46QFs1C66ICvrGZpoMJyeYDfeC';  // proof-of-shipment photos
 const RECEIPT_FOLDER_ID = '1YDEr3rLQD5VGKXq6XdoOZnKp5V-Js3E8';     // generated receipt images
 const PROFILE_FOLDER_ID = '1OzWDe1-E8qax987mAdTWRLOrvPke9PNn';     // marketing / entity profile photos
+const EDITED_FOLDER_ID = '1lWssbYL46KAFQ2DM6_MzWcgntQYgjjlA';      // Photo Editor: finished card photos (their untouched originals go in an Originals subfolder)
 const SECRET = 'courtvision_$0819';
 const MAX_TASK_IMAGES = 5;
 
@@ -3755,7 +3756,7 @@ function saveOffers_(p) {
    EditedPhotos tab (A-I, created on first save): ID | CardID | Name | Photo | Source | Settings | Updated | By | Rev
      CardID = the card it belongs to (blank = a photo that is not linked to a card). A card has one edited photo: saving again replaces it.
      Photo = the finished PNG, Source = the untouched photo, Settings = JSON of the crop and layout, so an edit can be reopened. Rev changes on every save.
-     Files are kept in the "Edited photos" folder inside the item photos folder. A replaced or deleted photo goes to the Drive trash.
+     Finished PNGs are kept in EDITED_FOLDER_ID, the originals in its Originals subfolder. A replaced or deleted photo goes to the Drive trash.
 */
 const EDITED_SHEET = 'EditedPhotos';
 const EDITED_HEADERS = ['ID', 'CardID', 'Name', 'Photo', 'Source', 'Settings', 'Updated', 'By', 'Rev'];
@@ -3814,7 +3815,7 @@ function saveEdited_(b) {
     // new files first: if anything fails here, the current photo is still in place
     const photo = editedFile_(b.photo, name + '.png');
     if (!photo) return { ok: false, error: 'the photo did not arrive' };
-    const source = b.source ? editedFile_(b.source, name + ' (original).jpg') : (old ? String(old[4] || '') : '');
+    const source = b.source ? editedFile_(b.source, name + ' (original).jpg', true) : (old ? String(old[4] || '') : '');
     if (old) { trash.push(old[3]); if (b.source) trash.push(old[4]); }
     const row = [id, cardId, name, photo, source, String(b.settings || '').slice(0, 2000), nowStamp_(), String(b.by || '').trim().toLowerCase().slice(0, 30), String(b.rev || '')];
     const to = at || sh.getLastRow() + 1;
@@ -3838,10 +3839,11 @@ function deleteEdited_(id) {
   } finally { lock.releaseLock(); }
 }
 
-function editedFile_(dataUrl, name) {
+function editedFile_(dataUrl, name, original) {
   const m = String(dataUrl || '').match(/^data:([^;]+);base64,(.*)$/);
   if (!m) return '';
-  const parent = DriveApp.getFolderById(DRIVE_FOLDER_ID), it = parent.getFoldersByName('Edited photos'), folder = it.hasNext() ? it.next() : parent.createFolder('Edited photos');
+  let folder = DriveApp.getFolderById(EDITED_FOLDER_ID);
+  if (original) { const it = folder.getFoldersByName('Originals'); folder = it.hasNext() ? it.next() : folder.createFolder('Originals'); }
   const file = folder.createFile(Utilities.newBlob(Utilities.base64Decode(m[2]), m[1], name.replace(/[\\/:*?"<>|]+/g, '-')));
   file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   return file.getUrl();

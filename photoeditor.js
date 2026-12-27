@@ -185,11 +185,6 @@ function saveFile(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
 }
-$p('phSave').onclick = async () => {
-  const b = $p('phSave'); b.disabled = true;
-  try { saveFile(await toPng(), fileName($p('phName').value)); } catch (e) { console.warn(e); toast('Could not make the image. Try again.'); }
-  b.disabled = false;
-};
 
 /* ---------- Saved edited cards ---------- */
 const DRIVE_IMG = 'https://lh3.googleusercontent.com/d/';
@@ -206,7 +201,7 @@ function paintLink() {
   $p('phLinkTxt').textContent = on ? edit.cardName : 'Not linked. It is saved as its own card.';
   $p('phLink').textContent = on ? 'Change' : 'Link to a card'; $p('phUnlink').hidden = !on;
   const rep = !edit.isNew || (on && editedOf(edit.cardId));
-  $p('phReplaces').hidden = !rep; $p('phKeep').textContent = rep ? 'Save and replace' : 'Save';
+  $p('phReplaces').hidden = !rep;
 }
 $p('phLink').onclick = () => openPicker('link');
 $p('phUnlink').onclick = () => { edit.cardId = edit.cardName = ''; paintLink(); };
@@ -231,13 +226,16 @@ async function loadSaved() {
 }
 const dataUrl = b => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
 
-$p('phKeep').onclick = async () => {
-  const name = $p('phName').value.trim().replace(/\s+/g, ' '), b = $p('phKeep');
+$p('phBoth').onclick = () => keep($p('phBoth'), true);
+$p('phKeep').onclick = () => keep($p('phKeep'), false);
+async function keep(b, download) {
+  const name = $p('phName').value.trim().replace(/\s+/g, ' ');
   if (!name) { toast('Enter the card name first.'); return $p('phName').focus(); }
-  const all = [...$p('phEdit').querySelectorAll('button,input')].filter(x => !x.disabled), label = b.textContent, rev = rand(), id = edit.id;
+  const all = [...$p('phEdit').querySelectorAll('button,input')].filter(x => !x.disabled), label = b.textContent, rev = rand(), id = edit.id; let got = false;
   all.forEach(x => x.disabled = true); b.textContent = 'Saving\u2026'; out.style.pointerEvents = 'none';
   try {
     const png = await toPng(), n5 = v => Math.round(v * 1e5) / 1e5;
+    if (download) { saveFile(png, fileName(name)); got = true; }   // first, so the file is there even if saving fails
     let source = '';
     if (edit.newSource) {   // the untouched photo, so this edit can be reopened later
       const k = Math.min(1, 2400 / Math.max(photoCv.width, photoCv.height)), c = document.createElement('canvas'); c.width = Math.round(photoCv.width * k); c.height = Math.round(photoCv.height * k);
@@ -250,11 +248,11 @@ $p('phKeep').onclick = async () => {
     if (d && !d.ok) throw new Error(d.error || 'Something went wrong.');
     blobs.set(rev, png);
     const listed = await loadSaved();
-    if (!d && !(listed && saved.some(i => i.rev === rev))) { blobs.delete(rev); throw new Error('Check your connection, then tap Save again.'); }   // only call it saved when the server has it
-    closeEditor(); toast('Saved.');
-  } catch (e) { console.warn(e); toast('Not saved. ' + needsDeploy(e)); }
+    if (!d && !(listed && saved.some(i => i.rev === rev))) { blobs.delete(rev); throw new Error('Check your connection, then tap Save Only.'); }   // only call it saved when the server has it
+    closeEditor(); toast(got ? 'Downloaded and saved.' : 'Saved.');
+  } catch (e) { console.warn(e); toast((got ? 'Downloaded, but not saved. ' : 'Not saved. ') + needsDeploy(e)); }
   all.forEach(x => x.disabled = false); b.textContent = label; out.style.pointerEvents = ''; paintLink();
-};
+}
 
 /* one saved card */
 let open = null;

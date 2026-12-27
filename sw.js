@@ -1,4 +1,4 @@
-const V = 'cv-recgen-v18';
+const V = 'cv-recgen-v19';
 const SHELL = ['./', 'index.html', 'receipt.html', 'portfolio.html', 'shipping.html', 'finance.html', 'photoeditor.html', 'settings.html', 'receipts.html',
   'styles.css', 'config.js', 'app.js', 'boot.js', 'portfolio.js', 'finance.js', 'shipping.js', 'receipts.js', 'net.js', 'shell.js', 'carddetect.js', 'photoeditor.js', 'manifest.webmanifest',
   'images/photo-bg.png', 'fonts/poppins-400.woff2', 'fonts/poppins-ext-400.woff2',
