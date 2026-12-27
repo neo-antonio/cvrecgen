@@ -434,12 +434,6 @@ body.home-body{padding-top:0}
 .mg-item.on{border-color:var(--fg);box-shadow:0 0 0 1px var(--fg);background:#f4f4f4}
 .mg-item b{display:block}
 
-/* ---------- Receipt: vlog checklist (top of Purchase / Trade) ---------- */
-.vlog-box{display:flex;align-items:flex-start;gap:12px;margin:0 0 18px;padding:12px 14px;border:1px solid var(--fg);border-radius:var(--r);background:var(--panel);cursor:pointer}
-.vlog-box[hidden]{display:none}
-.vlog-box input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--fg);flex:none;margin-top:2px}
-.vlog-box span{font-size:12px;line-height:1.5;color:var(--mut)}
-.vlog-box b{display:block;font:600 13px Inter,system-ui,sans-serif;color:var(--fg)}
 
 /* ---------- Creatives ---------- */
 .cr-card{display:flex;flex-direction:column;gap:10px;padding:10px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);min-width:0}
@@ -487,9 +481,6 @@ body.home-body{padding-top:0}
 .m-row.on{border-color:var(--fg);background:#f4f4f4}
 .m-row input{width:20px;height:20px;min-height:0;padding:0;accent-color:var(--fg)}
 .m-row .port-info b{white-space:normal;overflow-wrap:anywhere}
-.vlog-join{margin:-8px 0 18px}
-.vlog-join[hidden]{display:none}
-.vlog-join .port-chk{margin-bottom:6px}
 .port-info .port-held{color:#1c6b2e;font-weight:500}
 .acts a.ghost{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 
@@ -1234,7 +1225,7 @@ input[type=checkbox]:checked{animation:m-pop .3s var(--spring)}
 .modal{animation:m-fade .24s ease-out}
 .modal>.sheet{animation:m-sheet .42s var(--ease)}
 .toast{animation:m-toast .45s var(--spring)}
-.warn,.ship-alert,.fin-note,.pay-hint,.vlog-join,.vlog-box,.sync,.fin-pending,.set-msg{animation:m-down .38s var(--ease)}
+.warn,.ship-alert,.fin-note,.pay-hint,.sync,.fin-pending,.set-msg{animation:m-down .38s var(--ease)}
 .nt{animation:m-nt .5s var(--ease) backwards}
 .cc-apply,.fin-submit{animation:m-bar .45s var(--ease)}
 .items>*,#items>*,#receivedItems>*,#tradedItems>*,#lotCards>*,#payExtra>*,.img-tile{animation:m-down .32s var(--ease)}

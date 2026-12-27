@@ -43,12 +43,7 @@
     + '#cvLogin{left:0!important;right:0;z-index:2000}'
     + '.cv-pw{position:relative}.cv-pw input{padding-right:44px}'
     + '.cv-eye{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--mut,#737373);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}'
-    + '.cv-eye svg{width:20px;height:20px}.cv-err{color:#c0392b;font-size:13px;margin:0 0 12px}'
-    + '.sb-tools{width:100%;box-sizing:border-box;border:0;background:none;cursor:pointer;text-align:left}'
-    + '.sb-tools .sb-chev{margin-left:auto;width:14px;height:14px;transition:transform .15s}'
-    + '.sb-tools[aria-expanded=true] .sb-chev{transform:rotate(180deg)}'
-    + '.sb-sub{margin:2px 0 0 14px;padding-left:6px;border-left:1px solid var(--line,#e5e5e5)}.sb-sub[hidden]{display:none}'
-    + 'html.sb-rail .sb-tools .sb-chev{display:none}html.sb-rail .sb-sub{margin-left:0;padding-left:0;border-left:0}';
+    + '.cv-eye svg{width:20px;height:20px}.cv-err{color:#c0392b;font-size:13px;margin:0 0 12px}';
   document.head.appendChild(css);
 
   // JSONP call to the Apps Script backend (net.js is not loaded on every page, so this file carries its own)
@@ -132,7 +127,6 @@
 
   var ICON = {
     home: '<path d="M4 10.5L12 4l8 6.5V20a1 1 0 01-1 1h-4.5v-6h-5v6H5a1 1 0 01-1-1z"/>',
-    imageembed: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.6"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5L20 18"/>',
     receipt: '<path d="M6 2.2h12v19.6l-2-1.1-2 1.1-2-1.1-2 1.1-2-1.1-2 1.1z"/><line x1="8.2" y1="7" x2="15.8" y2="7"/><line x1="8.2" y1="11" x2="15.8" y2="11"/><line x1="8.2" y1="15" x2="13" y2="15"/>',
     portfolio: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M5.6 5.6c2.9 3 2.9 9.9 0 12.8M18.4 5.6c-2.9 3-2.9 9.9 0 12.8"/>',
     commercial: '<path d="M20.6 13.4l-7.2 7.2a2 2 0 01-2.8 0L3 13V3h10l7.6 7.6a2 2 0 010 2.8z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/>',
@@ -140,20 +134,12 @@
     shipping: '<path d="M1.5 6.5h12.5v10.5h-12.5z"/><path d="M14 9.8h4.2l3.3 3.3v3.9h-7.5z"/><circle cx="6" cy="18.6" r="1.9"/><circle cx="17.8" cy="18.6" r="1.9"/>',
     finance: '<path d="M3 6.5h14.5a3 3 0 013 3v8a3 3 0 01-3 3H6a3 3 0 01-3-3z"/><path d="M3 6.5V5a2 2 0 012-2h9.5"/><circle cx="16.3" cy="13.7" r="1.3" fill="currentColor" stroke="none"/>',
     calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.8v3.4M16 2.8v3.4"/>',
-    marketing: '<circle cx="12" cy="7.8" r="4"/><path d="M4.2 20.5c0-4.3 3.5-6.8 7.8-6.8s7.8 2.5 7.8 6.8"/>',
+    photoeditor: '<rect x="3" y="6" width="18" height="14.5" rx="3"/><path d="M8.5 6l1.3-2.5h4.4L15.5 6"/><circle cx="12" cy="13.2" r="3.7"/>',
     charts: '<rect x="3.5" y="12" width="4.5" height="8.5" rx=".8"/><rect x="9.75" y="7" width="4.5" height="13.5" rx=".8"/><rect x="16" y="3.5" width="4.5" height="17" rx=".8"/>',
-    creatives: '<path d="M12 3a9 9 0 100 18c1.4 0 2-.9 2-1.8 0-1.2-1-1.5-1-2.7 0-1 .8-1.7 1.9-1.7H17a4 4 0 004-4C21 6.6 17 3 12 3z"/><circle cx="7.6" cy="11.2" r="1" fill="currentColor" stroke="none"/><circle cx="10.2" cy="7.4" r="1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="7.4" r="1" fill="currentColor" stroke="none"/>',
     organization: '<rect x="9" y="3" width="6" height="5" rx="1.2"/><rect x="2.5" y="16" width="6" height="5" rx="1.2"/><rect x="15.5" y="16" width="6" height="5" rx="1.2"/><path d="M12 8v4M5.5 16v-4h13v4"/>',
     backend: '<rect x="3" y="3.5" width="18" height="7" rx="2"/><rect x="3" y="13.5" width="18" height="7" rx="2"/><circle cx="7" cy="7" r=".9" fill="currentColor" stroke="none"/><circle cx="7" cy="17" r=".9" fill="currentColor" stroke="none"/><path d="M11 7h6M11 17h6"/>',
-    skits: '<rect x="3" y="6.5" width="12" height="11" rx="2"/><path d="M15 10.5l6-3v9l-6-3"/>',
-    social: '<circle cx="18" cy="5.5" r="2.7"/><circle cx="6" cy="12" r="2.7"/><circle cx="18" cy="18.5" r="2.7"/><path d="M8.4 10.7l7.2-3.9M8.4 13.3l7.2 3.9"/>',
     topics: '<path d="M3 5.5A1.5 1.5 0 014.5 4h15A1.5 1.5 0 0121 5.5v13a1.5 1.5 0 01-1.5 1.5h-15A1.5 1.5 0 013 18.5z"/><path d="M7 8.5h5M7 12h10M7 15.5h7"/>',
     pin: '<path d="M12 17v5"/><path d="M9 3h6l-1 6 3.5 3.5V15h-11v-2.5L10 9z"/>',
-    receiptfix: '<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94z"/>',
-    tools: '<rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V6a2 2 0 012-2h2a2 2 0 012 2v2M3 13h18M11 12v3h2v-3"/>',
-    chevron: '<path d="M6 9l6 6 6-6"/>',
-    metaplanner: '<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.8v3.4M16 2.8v3.4M9 15.2l2 2 4-4.2"/>',
-    metaanalytics: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
     settings: '<path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94z"/>'
   };
   var svg = function (k) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>'; };
@@ -163,18 +149,9 @@
     ['Workspace', [['home', 'Home', 'index.html']]],
     ['Operations', [['receipt', 'Receipt', 'receipt.html'], ['portfolio', 'Portfolio', 'portfolio.html'], ['commercial', 'Commercial', 'commercial.html'], ['shipping', 'Shipping', 'shipping.html']]],
     ['Money', [['finance', 'Finance', 'finance.html'], ['charts', 'Charts', '#charts']]],
-    ['Marketing', [['marketing', 'Marketing', 'marketing.html'], ['creatives', 'Creatives', 'creatives.html'], ['social', 'Socials', 'socials.html'], ['skits', 'Skits', 'skits.html']]],
+    ['Marketing', [['photoeditor', 'Photo Editor', 'photoeditor.html']]],
     ['Team', [['topics', 'Topic Board', 'topics.html'], ['calendar', 'Calendar', 'calendar.html'], ['organization', 'Organization', 'organization.html'], ['legal', 'Legal', 'https://drive.google.com/drive/folders/1C8jRzBRNWcl3kvyP19aX8w4y_-8lRhvE?usp=drive_link']]]
   ];
-  // Tools: a collapsible group at the bottom of Team. Opens in a new tab.
-  var META_BIZ = 'business_id=2012057512771004&asset_id=811642605370988';
-  var TOOLS = [
-    ['imageembed', 'Image Embed', 'https://postimages.org/'],
-    ['receiptfix', 'Receipt Fix', 'fixreceipts.html'],
-    ['metaplanner', 'Meta Planner', 'https://business.facebook.com/latest/content_calendar?' + META_BIZ],
-    ['metaanalytics', 'Meta Analytics', 'https://business.facebook.com/latest/insights/results?' + META_BIZ]
-  ];
-  var TOOLS_KEY = 'cv:sbTools';
   var BACKEND_URL = 'https://docs.google.com/spreadsheets/d/1It4a7gEvyxr-gz4SL6gClC84o6mfxjr9Ooho_DxjL9o/edit?gid=1823529634#gid=1823529634';
   var ALIAS = { 'receipts.html': 'receipt.html', '': 'index.html' };
   var page = (location.pathname.split('/').pop() || '').toLowerCase();
@@ -222,19 +199,13 @@
 
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
   // sidebar number badges: page -> badge key (filled in by loadBadges below, or by other scripts through CVShell.setBadge)
-  var BADGE = { 'shipping.html': 'shipping', 'creatives.html': 'creatives', 'socials.html': 'social', 'finance.html': 'finance' };
+  var BADGE = { 'shipping.html': 'shipping', 'finance.html': 'finance' };
   var link = function (it) {
     var on = it[2] === page, u = it[2], bk = BADGE[u];
     var tail = '<span>' + esc(it[1]) + '</span>' + (bk ? '<i class="sb-badge" data-badge="' + bk + '" hidden></i>' : '');
     if (u === '#charts') return '<a class="sb-link" href="#" data-charts="1">' + svg(it[0]) + '<span>' + esc(it[1]) + '</span></a>';
     if (/^https?:/.test(u)) return '<a class="sb-link" href="' + esc(u) + '" target="_blank" rel="noopener noreferrer">' + svg(it[0]) + '<span>' + esc(it[1]) + '</span></a>';
     return '<a class="sb-link' + (on ? ' on' : '') + '" href="' + BASE + u + '"' + (on ? ' aria-current="page"' : '') + '>' + svg(it[0]) + tail + '</a>';
-  };
-  var toolsOpen = function () { return getPref(TOOLS_KEY) === '1' || TOOLS.some(function (t) { return t[2] === page; }); };   // stays open on a Tools page
-  var toolsHtml = function () {
-    var open = toolsOpen();
-    return '<button type="button" class="sb-link sb-tools" id="sbTools" aria-expanded="' + open + '" aria-controls="sbToolsList">' + svg('tools') + '<span>Tools</span>' + svg('chevron').replace('<svg ', '<svg class="sb-chev" ') + '</button>'
-      + '<div class="sb-sub" id="sbToolsList"' + (open ? '' : ' hidden') + '>' + TOOLS.map(link).join('') + '</div>';
   };
   var logo = '<span class="sb-logo" aria-hidden="true">t</span>';
 
@@ -253,7 +224,7 @@
     aside.innerHTML = '<div class="sb-head"><a class="sb-brand" href="' + BASE + 'index.html">' + logo + '<b>trackello</b></a>'
       + '<button type="button" class="sb-pin" id="sbPin" aria-pressed="true" aria-label="Unpin sidebar" title="Unpin sidebar">' + svg('pin') + '</button></div>'
       + '<div class="sb-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" id="sbFind" placeholder="Search menu" autocomplete="off" aria-label="Search menu"></div>'
-      + '<nav class="sb-nav">' + GROUPS.map(function (g) { return '<div class="sb-group"><p class="sb-lbl">' + esc(g[0]) + '</p>' + g[1].map(link).join('') + (g[0] === 'Team' ? toolsHtml() : '') + '</div>'; }).join('') + '</nav>'
+      + '<nav class="sb-nav">' + GROUPS.map(function (g) { return '<div class="sb-group"><p class="sb-lbl">' + esc(g[0]) + '</p>' + g[1].map(link).join('') + '</div>'; }).join('') + '</nav>'
       + '<div class="sb-foot">' + link(['backend', 'Backend', BACKEND_URL]) + '<a class="sb-link' + (page === 'settings.html' ? ' on' : '') + '" href="' + BASE + 'settings.html">' + svg('settings') + '<span>Settings</span></a>'
       + '<p>&copy;2026 Court Vision</p></div>';
 
@@ -275,15 +246,9 @@
       var q = e.target.value.trim().toLowerCase();
       aside.querySelectorAll('.sb-group').forEach(function (g) {
         var any = false;
-        g.querySelectorAll('.sb-link:not(.sb-tools)').forEach(function (a) { var hit = !q || a.textContent.toLowerCase().indexOf(q) >= 0; a.hidden = !hit; if (hit) any = true; });
+        g.querySelectorAll('.sb-link').forEach(function (a) { var hit = !q || a.textContent.toLowerCase().indexOf(q) >= 0; a.hidden = !hit; if (hit) any = true; });
         g.hidden = !any;
       });
-      var tg = aside.querySelector('#sbTools'), tl = aside.querySelector('#sbToolsList');
-      if (tg && tl) {
-        var toolHit = !!tl.querySelector('.sb-link:not([hidden])');
-        tg.hidden = !!q && !toolHit;
-        tl.hidden = q ? !toolHit : !toolsOpen();   // a search shows matching tools, clearing it restores the saved open / closed state
-      }
     });
 
     // Charts opens the link from config.js in a new tab (same behaviour as the home tile)
@@ -294,13 +259,6 @@
       var t = document.createElement('div');
       t.className = 'toast'; t.textContent = 'Charts link is not set yet. Add chartsUrl in config.js.';
       document.body.appendChild(t); setTimeout(function () { t.remove(); }, 3200); setOpen(false);
-    });
-
-    // Tools: tap to open or close the group (remembered on this device)
-    var toolsBtn = aside.querySelector('#sbTools'), toolsList = aside.querySelector('#sbToolsList');
-    toolsBtn.addEventListener('click', function () {
-      var open = toolsList.hidden;
-      toolsList.hidden = !open; toolsBtn.setAttribute('aria-expanded', open ? 'true' : 'false'); setPref(TOOLS_KEY, open ? '1' : '0');
     });
 
     // icon-only (unpinned) mode needs a tooltip on every link
@@ -401,7 +359,7 @@
     if (curUser()) call('versions').then(check).then(function (d) { setVers(d.versions); }).catch(function () {});
 
     // ----- sidebar number badges -----
-    // Shipping: shipping tasks (one per sale receipt, not per card) scheduled today.  Creatives: video + post tasks still to do.
+    // Shipping: shipping tasks (one per sale receipt, not per card) scheduled today.
     // Finance: set by notifs.js through CVShell.setBadge('finance', n) (transactions the assigned member has not seen yet).
     var counts = {};
     var paintBadges = function () {
@@ -417,18 +375,12 @@
     var BKEY = 'cv:badges';
     var loadBadges = function () {
       if (!curUser()) return;
-      try { var c = JSON.parse(sessionStorage.getItem(BKEY)); if (c && c.day === todayIso()) { counts.shipping = c.shipping; counts.creatives = c.creatives; counts.social = c.social; paintBadges(); } } catch (e) {}
-      var save = function () { try { sessionStorage.setItem(BKEY, JSON.stringify({ day: todayIso(), shipping: counts.shipping || 0, creatives: counts.creatives || 0, social: counts.social || 0 })); } catch (e) {} };
+      try { var c = JSON.parse(sessionStorage.getItem(BKEY)); if (c && c.day === todayIso()) { counts.shipping = c.shipping; paintBadges(); } } catch (e) {}
+      var save = function () { try { sessionStorage.setItem(BKEY, JSON.stringify({ day: todayIso(), shipping: counts.shipping || 0 })); } catch (e) {} };
       call('shipping').then(check).then(function (d) {
         var t = todayIso(), groups = {};
         (d.toShip || []).forEach(function (i) { if (d10(i.scheduledDate) === t) groups[i.groupKey || ('c:' + i.id)] = 1; });
         counts.shipping = Object.keys(groups).length; paintBadges(); save();
-      }).catch(function () {});
-      call('creatives').then(check).then(function (d) {
-        counts.creatives = (d.videos || []).filter(function (x) { return x.status === 'todo'; }).length + (d.posts || []).filter(function (x) { return x.status === 'toedit'; }).length;
-        // Socials (Planner): finished, visible tasks that are not posted yet
-        counts.social = (d.videos || []).filter(function (x) { return x.status === 'done' && !x.hidden; }).length + (d.posts || []).filter(function (x) { return x.status === 'edited' && !x.hidden; }).length;
-        paintBadges(); save();
       }).catch(function () {});
     };
     window.CVShell = {

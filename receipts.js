@@ -121,9 +121,9 @@ document.getElementById('imgViewDelete').onclick = async () => {
     if (back.length) lines.push(`\u2022 Return ${pl(back.length, 'card')} to onhand: ${sumList(back)}`);
     if (kept.length) lines.push(`\u2022 Keep ${pl(kept.length, 'card')} in your portfolio: ${sumList(kept)}. The sale details are cleared; if it is on a shipping task, the task stays without a receipt.`);
     if (fin.length) lines.push(`\u2022 Permanently delete ${fin.length} Finance entr${fin.length > 1 ? 'ies' : 'y'}: ${sumList(fin)}`);
-    if (cre.length) lines.push(`\u2022 Permanently delete ${pl(cre.length, 'Creatives task')}: ${sumList(cre)}`);
+    if (cre.length) lines.push(`\u2022 Permanently delete ${pl(cre.length, 'old Creatives task')}: ${sumList(cre)}`);
     let msg = 'Delete this receipt?\n\n';
-    msg += lines.length ? 'This will also:\n' + lines.join('\n') + '\n' : 'No cards, Finance entries or Creatives tasks are linked to it.\n';
+    msg += lines.length ? 'This will also:\n' + lines.join('\n') + '\n' : 'No cards or Finance entries are linked to it.\n';
     msg += '\nThis cannot be undone.';
     if (!confirm(msg)) return;
     btn.textContent = 'Deleting\u2026';
