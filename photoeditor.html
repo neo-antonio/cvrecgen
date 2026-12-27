@@ -23,6 +23,21 @@
 .ph-start.over{background:var(--soft)}
 .ph-start p{margin:0 0 8px}
 .ph-start .go,.ph-start .ghost{width:100%;max-width:280px}
+.ph-start.has{display:grid;grid-template-columns:1fr 1fr;padding:0;border:0;border-radius:10px}
+.ph-start.has p{display:none}
+.ph-start.has .go,.ph-start.has .ghost{max-width:none}
+.ph-ghead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:26px 0 12px}
+.ph-ghead h3{font:600 15px Inter,system-ui,sans-serif;margin:0}
+.ph-ghead h3 span{color:var(--mut);font-weight:500;margin-left:6px}
+.ph-gal{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;align-items:start}
+.ph-item{display:block;width:100%;padding:0;border:0;background:none;color:var(--fg);text-align:left;cursor:pointer;min-width:0}
+.ph-item img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:12px;background:var(--soft)}
+.ph-item b{display:block;font:500 13px/1.35 Inter,system-ui,sans-serif;margin-top:8px;overflow-wrap:anywhere}
+.ph-item small{display:block;font-family:Inter,system-ui,sans-serif;font-size:12px;color:var(--mut);opacity:1}
+.ph-link{display:flex;align-items:center;gap:10px;font-size:13px}
+.ph-link span{flex:1;min-width:0;overflow-wrap:anywhere}
+.ph-note{font-size:12px;margin:8px 0 0}
+.ph-txt{border:0;background:none;color:var(--fg);font:500 13px Inter,system-ui,sans-serif;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px 0;flex:none}
 .ph-grid{display:grid;gap:18px}
 .ph-stage{position:relative;min-width:0}
 .ph-stage canvas{display:block;width:100%;border-radius:12px;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
@@ -37,6 +52,7 @@
 .ph-card:hover{background:var(--soft)}
 .sheet .ph-card img,.ph-card i{width:44px;height:44px;margin:0;border:0;border-radius:6px;object-fit:cover;background:var(--soft)}
 .ph-card span{min-width:0;overflow-wrap:anywhere}
+@media(min-width:640px){.ph-gal{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:900px){.ph-grid{grid-template-columns:minmax(0,1fr) 270px;align-items:start}}
 </style>
 <script src="shell.js"></script>
@@ -57,6 +73,12 @@
     <button type="button" class="ghost" id="phPick">Choose an on hand card</button>
   </div>
 
+  <section id="phSaved" hidden>
+    <div class="ph-ghead"><h3>Edited cards<span id="phCount"></span></h3><button type="button" class="ghost sm" id="phAll">Download all</button></div>
+    <div class="ph-gal" id="phGal"></div>
+  </section>
+  <p class="stub-note" id="phGalState" hidden></p>
+
   <div class="ph-grid" id="phWork" hidden>
     <div class="ph-stage">
       <canvas id="phOut" width="2000" height="2000" tabindex="0" role="img" aria-label="Finished image. Drag the card to move it, or use the arrow keys."></canvas>
@@ -65,13 +87,19 @@
     <div class="ph-side">
       <div id="phEdit">
         <div class="field"><label for="phName">Card name</label><input type="text" id="phName" maxlength="120" autocomplete="off" placeholder="e.g. 1997-98 Fleer Kobe Bryant"></div>
+        <div class="field"><label>On hand card</label>
+          <div class="ph-link"><span id="phLinkTxt"></span><button type="button" class="ph-txt" id="phLink">Link to a card</button><button type="button" class="ph-txt" id="phUnlink" hidden>Unlink</button></div>
+          <p class="stub-note ph-note" id="phReplaces" hidden>Saving deletes the current edited photo and puts this one in its place.</p>
+        </div>
+        <div class="field"><label for="phRound">Round corners <output id="phRoundV"></output></label><input type="range" id="phRound" min="0" max="15" step="0.5" value="0"><button type="button" class="ph-txt" id="phRoundAuto">Set automatically</button></div>
         <div class="field"><label for="phSize">Card size <output id="phSizeV">100%</output></label><input type="range" id="phSize" min="40" max="130" value="100"></div>
         <p class="stub-note ph-tip">Drag the card to move it. Pinch to resize.</p>
         <div class="acts">
-          <button type="button" class="go" id="phSave">Download PNG</button>
+          <button type="button" class="go" id="phKeep">Save</button>
+          <button type="button" class="ghost" id="phSave">Download PNG</button>
           <button type="button" class="ghost" id="phAdjust">Adjust crop</button>
           <div class="ph-two"><button type="button" class="ghost" id="phCenter">Center card</button><button type="button" class="ghost" id="phTurn">Rotate</button></div>
-          <button type="button" class="ghost" id="phNew">New photo</button>
+          <button type="button" class="ghost" id="phNew">Back without saving</button>
         </div>
       </div>
       <div id="phFix" hidden>
@@ -92,6 +120,29 @@
     <input type="search" id="phFind" placeholder="Search cards" autocomplete="off" aria-label="Search cards">
     <div class="ph-list" id="phList"></div>
     <div class="acts"><button type="button" class="ghost" id="phClose">Cancel</button></div>
+  </div>
+</div>
+<div class="modal" id="phView" hidden>
+  <div class="sheet small wide">
+    <h3 id="phVName"></h3>
+    <img id="phVImg" alt="">
+    <div class="acts">
+      <button type="button" class="go" id="phVEdit">Edit again</button>
+      <button type="button" class="ghost" id="phVDown">Download PNG</button>
+      <button type="button" class="ghost danger" id="phVDel">Delete</button>
+      <button type="button" class="ghost" id="phVClose">Close</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="phDl" hidden>
+  <div class="sheet small wide">
+    <h3>Download all edited cards</h3>
+    <p class="stub-note" id="phDlTxt" style="text-align:center;margin:0 0 14px"></p>
+    <div class="acts">
+      <button type="button" class="go" id="phZip">One ZIP file</button>
+      <button type="button" class="ghost" id="phEach">Separate PNG files</button>
+      <button type="button" class="ghost" id="phDlClose">Close</button>
+    </div>
   </div>
 </div>
 <input type="file" accept="image/*" id="phFile" hidden>

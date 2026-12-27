@@ -2,6 +2,7 @@
    Runs on the device: no library, no upload.
    CVCard.detect(img)            img = { data, width, height } (ImageData)
                                  -> { quad: [[x,y] x4], score, sure }   corners in order: top left, top right, bottom right, bottom left
+   CVCard.radius(img, quad)      -> corner radius as a share of the short side (0 = square)
    CVCard.warp(img, quad, w, h)  -> Uint8ClampedArray (RGBA) of the area inside the quad, straightened to w x h
    How it finds the card: strong straight lines that run roughly up-down and left-right are paired into four-sided shapes. A shape scores well when
    all four sides sit on a real edge, when those edges stop at the corners (table planks run on past them), and when it has a card-like shape. */
@@ -207,16 +208,17 @@
   }
 
   // unit square -> quad (projective), then every output pixel reads the photo with bilinear sampling
-  function warp(img, q, w, h) {
+  // pad = extra pixels of photo kept around the card on every side (used to look at what is behind its corners)
+  function warp(img, q, w, h, pad = 0) {
     const [p0, p1, p2, p3] = q, sx = p0[0] - p1[0] + p2[0] - p3[0], sy = p0[1] - p1[1] + p2[1] - p3[1];
     const dx1 = p1[0] - p2[0], dx2 = p3[0] - p2[0], dy1 = p1[1] - p2[1], dy2 = p3[1] - p2[1], den = dx1 * dy2 - dx2 * dy1 || 1e-9;
     const g = (sx * dy2 - dx2 * sy) / den, i = (dx1 * sy - sx * dy1) / den;
     const a = p1[0] - p0[0] + g * p1[0], b = p3[0] - p0[0] + i * p3[0], d = p1[1] - p0[1] + g * p1[1], e = p3[1] - p0[1] + i * p3[1];
     const s = img.data, W = img.width, H = img.height, out = new Uint8ClampedArray(w * h * 4);
     for (let y = 0, o = 0; y < h; y++) {
-      const v = (y + .5) / h;
+      const v = (y + .5 - pad) / (h - 2 * pad);
       for (let x = 0; x < w; x++, o += 4) {
-        const u = (x + .5) / w, z = 1 / (g * u + i * v + 1);
+        const u = (x + .5 - pad) / (w - 2 * pad), z = 1 / (g * u + i * v + 1);
         const X = clamp((a * u + b * v + p0[0]) * z - .5, 0, W - 1.001), Y = clamp((d * u + e * v + p0[1]) * z - .5, 0, H - 1.001);
         const xi = X | 0, yi = Y | 0, fx = X - xi, fy = Y - yi, n = (yi * W + xi) * 4, m = n + W * 4;
         const k0 = (1 - fx) * (1 - fy), k1 = fx * (1 - fy), k2 = (1 - fx) * fy, k3 = fx * fy;
@@ -229,5 +231,34 @@
     return out;
   }
 
-  window.CVCard = { detect, warp, fallback };
+  // How round are the card's corners? Returns the radius as a share of the card's short side, or 0 when no rounded corner is seen.
+  // Every radius is tried on all four corners: a real one has a clear colour step along the whole arc, with the table's colour in the bit it cuts off.
+  function radius(img, q) {
+    const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), w0 = (D(q[0], q[1]) + D(q[3], q[2])) / 2, h0 = (D(q[0], q[3]) + D(q[1], q[2])) / 2, k = 500 / Math.min(w0, h0);
+    const pad = 24, W = Math.round(w0 * k) + 2 * pad, H = Math.round(h0 * k) + 2 * pad, px = warp(img, q, W, H, pad);
+    let best = 0, bv = 0;
+    for (let r = 9; r <= 70; r++) {
+      const vals = [0, 1, 2, 3].map(c => {
+        const sx = c === 0 || c === 3 ? -1 : 1, sy = c < 2 ? -1 : 1, cx = sx < 0 ? pad + r : W - pad - r, cy = sy < 0 ? pad + r : H - pad - r;
+        const at = (d, a) => (Math.round(cy + sy * d * Math.sin(a)) * W + Math.round(cx + sx * d * Math.cos(a))) * 4;
+        const seg = [];
+        for (let s = 0; s < 3; s++) {
+          const t = [0, 0, 0];
+          for (let j = 0; j < 8; j++) { const a = (18 + 54 * (s * 8 + j) / 23) * Math.PI / 180, o = at(r + 1.5, a), i = at(r - 2, a); for (let n = 0; n < 3; n++) t[n] += (px[o + n] - px[i + n]) / 8; }
+          seg.push(Math.hypot(...t));
+        }
+        // the cut-off bit against the table just outside the corner
+        const cut = [0, 0, 0], out = [0, 0, 0]; let n1 = 0, n2 = 0;
+        for (let d = r + 2; d < r * 1.414 - 1; d++) for (const a of [40, 45, 50]) { const o = at(d, a * Math.PI / 180); for (let n = 0; n < 3; n++) cut[n] += px[o + n]; n1++; }
+        for (let d = 4; d < 18; d++) for (const a of [40, 45, 50]) { const o = at(r * 1.414 + d, a * Math.PI / 180); for (let n = 0; n < 3; n++) out[n] += px[o + n]; n2++; }
+        const v = Math.min(...seg), off = n1 ? Math.hypot(...cut.map((x, n) => x / n1 - out[n] / n2)) : 0;
+        return off < 12 + .5 * v ? v : 0;
+      }).sort((a, b) => b - a);
+      const v = (vals[1] + vals[2]) / 2;   // most corners have to agree; one may be worn or in glare
+      if (v > bv) { bv = v; best = r; }
+    }
+    return bv > 14 ? best / 500 : 0;
+  }
+
+  window.CVCard = { detect, warp, radius, fallback };
 })();

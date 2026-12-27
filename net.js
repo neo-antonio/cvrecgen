@@ -1,7 +1,7 @@
 /* ---------- Shared network + cache helpers (loaded after config.js on every data page) ---------- */
 // Apps Script cold-starts and occasionally drops a request. Reads are safe to repeat, so they retry
 // quietly (2 more tries) before the page reports a failure. Anything that changes data is never retried.
-const READ_ACTIONS = /[?&]action=(portfolio|finance|shipping|receipts|events|balance|onhandCards|receiptImpact|entities|entityNames|entityCards|creatives|organization)(&|$)/;
+const READ_ACTIONS = /[?&]action=(portfolio|finance|shipping|receipts|events|balance|onhandCards|receiptImpact|entities|entityNames|entityCards|organization|editedPhotos|commercialLog)(&|$)/;
 
 // Home fires ~8 reads at once and Apps Script answers each one slowly when they pile up (then timeouts + retries pile on more).
 // So: at most MAX_PARALLEL reads run at a time, the rest wait their turn; an identical read already in flight is shared instead of
